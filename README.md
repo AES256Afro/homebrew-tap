@@ -7,3 +7,5 @@ brew install --cask aes256afro/tap/macvulcheck
 | Cask | App |
 |---|---|
 | `macvulcheck` | [MacVulCheck](https://github.com/AES256Afro/MacVulCheck): vulnerability, virus and malware check for one Mac, with a fix plan |
+
+The "Bump casks" workflow checks every 6 hours (or when run by hand) for a newer GitHub release of each app, updates `version` and `sha256`, runs `brew style` and `brew audit` on the result and commits it. Run it at once after a release with `gh workflow run bump-casks.yml -R AES256Afro/homebrew-tap`.

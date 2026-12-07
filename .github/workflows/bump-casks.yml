@@ -1,0 +1,50 @@
+name: Bump casks
+
+# Checks every 6 hours; a release script can also start it at once with
+#   gh workflow run bump-casks.yml -R AES256Afro/homebrew-tap
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bump-casks
+
+jobs:
+  bump:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Move casks to their latest releases
+        id: bump
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/bump_casks.py
+
+      - name: Check the changed casks
+        if: steps.bump.outputs.bumped != ''
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_FROM_API: '1'
+        run: |
+          brew tap-new --no-git local/check >/dev/null
+          brew trust --tap local/check
+          tap="$(brew --repository local/check)"
+          mkdir -p "$tap/Casks"
+          for f in $(git diff --name-only -- Casks); do
+            cp "$f" "$tap/Casks/"
+            brew style "$tap/$f"
+            brew audit --cask --online "local/check/$(basename "$f" .rb)"
+          done
+
+      - name: Commit
+        if: steps.bump.outputs.bumped != ''
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "Bump ${{ steps.bump.outputs.bumped }}"
+          git push
