@@ -5,7 +5,9 @@
 
 A cask qualifies when its url is a GitHub release download whose tag is
 v#{version}. The latest release (drafts and pre-releases excluded) gives the
-new version; the asset is downloaded to compute its sha256. Prints one line
+new version; the asset is downloaded to compute its sha256. A url with
+#{arch} needs `arch arm: "...", intel: "..."` and `sha256 arm: ..., intel:
+...`; both assets are downloaded and both digests replaced. Prints one line
 per bumped cask and writes the list to $GITHUB_OUTPUT as `bumped`, so the
 workflow can name them in the commit. Set GITHUB_TOKEN to raise the API rate
 limit; public repos need nothing else.
@@ -19,6 +21,8 @@ import urllib.request
 
 CASKS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'Casks')
 URL_RE = re.compile(r'url "https://github\.com/([^/"]+)/([^/"]+)/releases/download/v#\{version\}/([^"]+)"')
+ARCH_RE = re.compile(r'^  arch arm: "([^"]+)", intel: "([^"]+)"$', re.M)
+ARCH_SHA_RE = re.compile(r'^(  sha256 arm:\s+")[0-9a-f]{64}(",\n\s+intel: ")[0-9a-f]{64}(")$', re.M)
 
 
 def get(url, accept='application/vnd.github+json'):
@@ -52,10 +56,21 @@ def bump(path, dry_run):
     latest = tag[1:]
     if latest == current.group(1):
         return None
-    url = 'https://github.com/%s/%s/releases/download/%s/%s' % (owner, repo, tag, asset.replace('#{version}', latest))
-    digest = sha256_of(url)
+
+    def asset_url(arch=''):
+        name = asset.replace('#{version}', latest).replace('#{arch}', arch)
+        return 'https://github.com/%s/%s/releases/download/%s/%s' % (owner, repo, tag, name)
+
+    if '#{arch}' in asset:
+        arches = ARCH_RE.search(text)
+        if not arches or not ARCH_SHA_RE.search(text):
+            raise SystemExit('%s: a #{arch} url needs arch arm:/intel: and sha256 arm:/intel:' % path)
+        arm, intel = (sha256_of(asset_url(a)) for a in arches.groups())
+        text = ARCH_SHA_RE.sub(lambda s: s.group(1) + arm + s.group(2) + intel + s.group(3), text, count=1)
+    else:
+        digest = sha256_of(asset_url())
+        text = re.sub(r'^  sha256 "[0-9a-f]{64}"$', '  sha256 "%s"' % digest, text, count=1, flags=re.M)
     text = re.sub(r'^  version "[^"]+"$', '  version "%s"' % latest, text, count=1, flags=re.M)
-    text = re.sub(r'^  sha256 "[0-9a-f]{64}"$', '  sha256 "%s"' % digest, text, count=1, flags=re.M)
     if not dry_run:
         with open(path, 'w', encoding='utf-8') as f:
             f.write(text)
