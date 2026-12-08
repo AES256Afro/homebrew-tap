@@ -14,3 +14,7 @@ Homebrew loads casks from other taps only once you trust them, hence the middle 
 | `visualnetwork` | [VisualNetwork](https://github.com/AES256Afro/VisualNetwork): every device, open port and connection on your network, with plain-language explanations |
 
 The "Bump casks" workflow checks every 6 hours (or when run by hand) for a newer GitHub release of each app, updates `version` and `sha256`, runs `brew style` and `brew audit` on the result and commits it. Run it at once after a release with `gh workflow run bump-casks.yml -R AES256Afro/homebrew-tap`.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Each app keeps its own license, linked from its row above.
