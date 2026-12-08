@@ -1,6 +1,6 @@
 cask "macvulcheck" do
-  version "1.0.1"
-  sha256 "53d7030e84d8545858c6bb3d20ea43250e25ba8137fc005fdf58b02291337f1b"
+  version "1.1.0"
+  sha256 "e4803be2d350155c594596692b5665fae2467bb1af1d64316a6a77ea83c246f6"
 
   url "https://github.com/AES256Afro/MacVulCheck/releases/download/v#{version}/MacVulCheck-#{version}-macos-universal.zip"
   name "MacVulCheck"
