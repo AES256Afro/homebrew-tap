@@ -1,9 +1,9 @@
 cask "videokidnapper" do
   arch arm: "arm64", intel: "x86_64"
 
-  version "1.9.3"
-  sha256 arm:   "4518df4953e9796b4174186ddf37c841a17dfcaa1b0f6c35f46ceaee9e844a1a",
-         intel: "da40bf0529195054359c211e3dfddcb9c3cab55eb6ab0e3ac122c93bccf8c0e4"
+  version "1.10.0"
+  sha256 arm:   "c5cb50171b8fef1d9a2ecc6c7e493d90882a387f8f4fd07eed770ba552d6dac6",
+         intel: "1dda91a129548c7709bcb6ef4ce7e2ada34ee865ec18ca76c1cfc4ebbdcb043f"
 
   url "https://github.com/AES256Afro/VideoKidnapper/releases/download/v#{version}/VideoKidnapper-#{version}-macos-#{arch}.dmg"
   name "VideoKidnapper"
